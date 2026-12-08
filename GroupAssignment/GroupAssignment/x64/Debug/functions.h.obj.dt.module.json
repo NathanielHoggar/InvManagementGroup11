@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "GroupAssignment\\x64\\Debug\\functions.obj",
+            "outputs": [
+                "GroupAssignment\\x64\\Debug\\functions.h.obj.dt.module.json",
+                "GroupAssignment\\x64\\Debug\\functions.h.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}
