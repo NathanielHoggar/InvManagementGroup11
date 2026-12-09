@@ -1,0 +1,289 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h> // For randomizing the newly made items' IDs -- will use a "usedID.txt" for IDs that are in use (we don't want duplicates)
+#include "string.h"
+#include "ctype.h"
+#include "stdbool.h"
+
+/*`
+Option 3 – Inventory Management System: The program should allow a user to
+• add a new inventory item
+• remove an item
+• search for an item by ID or name
+• update item quantity
+• update item price
+• display all inventory items
+• display items with low stock
+Each inventory item should include item ID, item name, quantity in stock, price
+
+
+**Store everything in a .txt file every time an item is added, 
+*/
+
+// This'll be used for storing the necessary required information on item _X_
+struct item {
+	char* name[64];
+	int id;
+	int quantity;
+	float price;
+};
+
+// Does a simple check to figure out if the files already exist (if the program has been ran before)
+void checkFilesExist() {
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r"); // try to read from the file
+	if (err != 0 || fptr == NULL) {
+		err = fopen_s(&fptr, "inventory.txt", "w"); // file doesn't exist -> create the file
+	}
+	fclose(fptr);
+
+	// same as above but for file 'usedIDs.txt'
+	err = fopen_s(&fptr, "usedIDs.txt", "r");
+	if (err != 0 || fptr == NULL) {
+		err = fopen_s(&fptr, "usedIDs.txt", "w"); 
+	}
+	fclose(fptr);
+
+}
+
+
+
+
+// Add an item to the inventory
+void addItem(struct item *item) {
+	char* name[64];
+	int isCorrect = 1;
+	do {
+		printf("Enter the name of the item: ");
+		scanf_s("%63s", name, sizeof(name));
+		strcpy(item->name, name);
+		
+		char input;
+		do {
+			printf("Is the name you've inputted correct (y/n)? ");	
+			scanf_s(" %c", &input);
+			input = tolower(input);
+		} while (input != 'y' && input != 'n');
+
+		// 1 if correct, 0 if not
+		isCorrect = (input == 'y') ? 1 : 0;
+	} while (!isCorrect); // repeat while not correct
+
+	// randomize a number between 1000 and 9999 (a 4 digit ID)
+	int id;
+	do {
+		id = rand() % (9999 - 1000 + 1) + 1000;
+		item->id = id;
+	} while (checkID(id));
+
+	
+	int quantity;
+	do {
+		printf("Enter the quanity of the item: ");
+		scanf_s("%d", &quantity);
+		item->quantity = quantity;
+
+		char input;
+		do {
+			printf("Is the quantity you've inputted correct (y/n)? ");
+			scanf_s(" %c", &input);
+			input = tolower(input);
+		} while (input != 'y' && input != 'n');
+
+		isCorrect = (input == 'y') ? 1 : 0;
+	} while (!isCorrect); 
+
+
+	float price;
+	do {
+		printf("Enter the price of the item (data will be rounded to nearest hundredth $X.XX): ");
+		scanf_s("%.2f", &price);
+		item->price = price;
+
+		char input;
+		do {
+			printf("Is the price you've inputted correct (y/n)? ");
+			scanf_s(" %c", &input);
+			input = tolower(input);
+		} while (input != 'y' && input != 'n');
+
+		isCorrect = (input == 'y') ? 1 : 0;
+	} while (!isCorrect);
+
+
+	// Add everything that was inputted into the file
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "a"); // Append mode as we don't want to OVERWRITE the data
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'inventory.txt\'.\n");
+	}
+	else {
+		/* Below is how the txt data is stored in 'inventory.txt':
+		ID_1
+		NAME_1
+		QUANTITY_1 
+		PRICE_1
+		ID_2
+		NAME_2
+		QUANTITY_2
+		PRICE_2
+		*/
+		fprintf("%d\n%s\n%d\n%.2f\n",item->id, item->name, item->quantity, item->price);
+	}
+
+	fclose(fptr);
+
+	errno_t err = fopen_s(&fptr, "usedIDs.txt", "a");
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\'.\n");
+	}
+	else {
+		/* Below is how the txt data is stored 'usedIDs.txt':
+		ID_1
+		ID_2
+		ID_3
+		*/
+		fprintf("%d\n", item->id);
+	}
+
+	fclose(fptr);
+
+}
+
+// Search the 'inventory.txt' file for the id, if found remove it and display a message
+// If not found, display a not found message
+void removeItem(int id) {
+	// To delete data in a file you must create a copy of that file that has everything except whatever you want to delete
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r"); // the file we want to delete the data from
+
+	FILE* fptr2 = NULL;
+	errno_t err2 = fopen_s(&fptr2, "temp.txt", "w"); // the file we want to delete the data from
+
+	int isRemoved = 0;
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
+		fclose(fptr2);
+	}
+	else if ((err2 != 0) || (fptr2 == NULL)) {
+		printf("MAJOR ERROR: Unable to create the file \'temp.txt\'\n");
+		fclose(fptr);
+	}
+	else {
+		char line[64]; // used for storing each line in file
+		char buffer[64];// buffer for sprintf(), specifically for storing the turned INT into STRING
+		snprintf(buffer, sizeof(buffer), "%d", id);
+
+		while (fgets(line, sizeof(line), fptr) != NULL) {
+			line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
+			if (strcmp(line, buffer) == 0) {
+				for (int i = 0; i < 3; i++) {
+					fgets(line, sizeof(line), fptr); // skip through the item we want to remove
+				}
+				isRemoved = 1;
+			}
+			else { 
+				fputs(line, fptr2);
+				fputs("\n", fptr2); // put back the newline we removed
+			}
+		}
+		if (isRemoved) {
+			printf("The item has been removed successfully.\n");
+		}
+		else {
+			printf("Unable to find the item ID.\n");
+		}
+
+		fclose(fptr);
+		fclose(fptr2);
+		remove("inventory.txt");
+		rename("temp.txt", "inventory.txt");
+	}
+}
+
+// remove ID from the invalid ID list that is used by the ID randomizer (we don't want to hold no longer valid IDs)
+// functionally the same as the removeItem(int) function
+void removeUsedID(int id) {
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "usedIDs.txt", "r"); // the file we want to delete the data from
+
+	FILE* fptr2 = NULL;
+	errno_t err2 = fopen_s(&fptr2, "temp.txt", "w"); // the file we want to delete the data from
+
+	int isRemoved = 0;
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\'\n");
+		fclose(fptr2);
+	}
+	else if ((err2 != 0) || (fptr2 == NULL)) {
+		printf("MAJOR ERROR: Unable to create the file \'temp.txt\'\n");
+		fclose(fptr);
+	}
+	else {
+		char line[64]; // used for storing each line in file
+		char buffer[64];// buffer for sprintf()
+		snprintf(buffer, sizeof(buffer), "%d", id);
+
+		while (fgets(line, sizeof(line), fptr) != NULL) {
+			line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
+			if (strcmp(line, buffer) == 0) {
+				fgets(line, sizeof(line), fptr); // skip through the ID we want to remove
+			}
+			else {
+				fputs(line, fptr2);
+				fputs("\n", fptr2); // put back the newline we removed
+			}
+		}
+		
+
+		fclose(fptr);
+		fclose(fptr2);
+		remove("usedIDs.txt");
+		rename("temp.txt", "usedIDs.txt");
+	}
+}
+
+
+// create a function that opens the file and adds the item to the inventory.txt + usedID.txt
+bool checkID(int id) {
+	// open the file, check if the id is in-file
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "usedIDs.txt", "r");
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\', as the does not exist.\n");
+		return false;
+	}
+	else {
+		bool isInvalid = false; // is the id already used
+		int temp;
+		while (fscanf("%d", temp) != EOF) {
+			if (temp == id) {
+				bool isInvalid = true; // ID found -- ID is already used, and thus is invalid
+			}
+		}
+		
+		fclose(fptr);
+		return isInvalid;
+	}
+}
+
+
+// TODO:
+/*
+Do we even need a structure at this point lmao?? (yes for the addition of items)
+How to display the items?
+	- simply go from top to bottom in the list 'inventory.txt'
+How to update the values?
+	- search for it by id
+	- The user gets 2 options (pretty self-explantory for what you'd need to do after that):
+		* update quantity
+		* update item price
+To display items with low stock:
+	* sort the current items in our .txt in order of quantity (store the IDs though and not the quantity itself)
+		* We could have a sorted .txt 
+			** We would simply need to do: bubble sort the IDs in order of quantity -> store the IDs in a .txt file (since the .txt file is basically a infitely-sized array) 
+			** OR just count the amount of unique IDs currently stored in usedIDs.txt and create an array that's that big (by allocating memory to it)
+				*** You will need to then check each ID in the inventory.txt file for their quantities and do a bubble sort from there 
+					**** STORE THE ITEMS LIKE SO IN A 1D ROW * COLUMNS ALOCATED ARRAY: (ID_1, QUANTITY_1, ID_2, QUANTITY_2, etc)
+					**** This will allow you to VERY easily do a bubble sort (though some brain power is needed)
+*/

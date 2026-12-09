@@ -18,5 +18,8 @@
     <ClCompile Include="GroupAssignment\main.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="backendCalculations.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
