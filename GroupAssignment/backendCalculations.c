@@ -72,18 +72,17 @@ bool checkID(int id) {
 }
 
 
-// Add an item to the inventory
-void addItem(struct item *item) {
+void getName(struct item *item) {
 	char* name[64];
 	int isCorrect = 1;
 	do {
 		printf("Enter the name of the item: ");
 		scanf_s("%63s", name, sizeof(name));
-		strcpy_s(item->name,sizeof(name), name);
-		
+		strcpy_s(item->name, sizeof(name), name);
+
 		char input;
 		do {
-			printf("Is the name you've inputted correct (y/n)? ");	
+			printf("Is the name you've inputted correct (y/n)? ");
 			scanf_s(" %c", &input);
 			input = tolower(input);
 		} while (input != 'y' && input != 'n');
@@ -91,15 +90,21 @@ void addItem(struct item *item) {
 		// 1 if correct, 0 if not
 		isCorrect = (input == 'y') ? 1 : 0;
 	} while (!isCorrect); // repeat while not correct
+}
 
+
+void getID(struct item *item) {
 	// randomize a number between 1000 and 9999 (a 4 digit ID)
 	int id;
 	do {
 		id = rand() % (9999 - 1000 + 1) + 1000;
 		item->id = id;
 	} while (checkID(id));
+}
 
-	
+
+void getQuantity(struct item *item) {
+	int isCorrect = 1;
 	int quantity;
 	do {
 		printf("Enter the quanity of the item: ");
@@ -114,9 +119,12 @@ void addItem(struct item *item) {
 		} while (input != 'y' && input != 'n');
 
 		isCorrect = (input == 'y') ? 1 : 0;
-	} while (!isCorrect); 
+	} while (!isCorrect);
+}
 
 
+void getPrice(struct item *item){
+	int isCorrect = 1;
 	float price;
 	do {
 		printf("Enter the price of the item (data will be rounded to nearest hundredth $X.XX): ");
@@ -132,8 +140,10 @@ void addItem(struct item *item) {
 
 		isCorrect = (input == 'y') ? 1 : 0;
 	} while (!isCorrect);
+}
 
 
+void printToInventoryFile(struct item *item) {
 	// Add everything that was inputted into the file
 	FILE* fptr = NULL;
 	errno_t err = fopen_s(&fptr, "inventory.txt", "a"); // Append mode as we don't want to OVERWRITE the data
@@ -144,14 +154,14 @@ void addItem(struct item *item) {
 		/* Below is how the txt data is stored in 'inventory.txt':
 		ID_1
 		NAME_1
-		QUANTITY_1 
+		QUANTITY_1
 		PRICE_1
 		ID_2
 		NAME_2
 		QUANTITY_2
 		PRICE_2
 		*/
-		fprintf("%d\n%s\n%d\n%.2f\n",item->id, item->name, item->quantity, item->price);
+		fprintf("%d\n%s\n%d\n%.2f\n", item->id, item->name, item->quantity, item->price);
 	}
 
 	fclose(fptr);
@@ -170,6 +180,16 @@ void addItem(struct item *item) {
 	}
 
 	fclose(fptr);
+}
+
+
+// Add an item to the inventory
+void addItem(struct item *item) {
+	getName(item);
+	getID(item);
+	getQuantity(item);
+	getPrice(item);
+	printToInventoryFile(item);
 
 }
 
