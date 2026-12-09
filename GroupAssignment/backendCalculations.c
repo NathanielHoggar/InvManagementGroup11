@@ -17,7 +17,7 @@ Option 3 – Inventory Management System: The program should allow a user to
 Each inventory item should include item ID, item name, quantity in stock, price
 
 
-**Store everything in a .txt file every time an item is added, 
+**Store everything in a .txt file every time an item is added,
 */
 
 // This'll be used for storing the necessary required information on item _X_
@@ -40,7 +40,7 @@ void checkFilesExist() {
 	// same as above but for file 'usedIDs.txt'
 	err = fopen_s(&fptr, "usedIDs.txt", "r");
 	if (err != 0 || fptr == NULL) {
-		err = fopen_s(&fptr, "usedIDs.txt", "w"); 
+		err = fopen_s(&fptr, "usedIDs.txt", "w");
 	}
 	fclose(fptr);
 
@@ -71,7 +71,7 @@ bool checkID(int id) {
 }
 
 
-void getName(struct item *item) {
+void getName(struct item* item) {
 	char* name[64];
 	int isCorrect = 1;
 	do {
@@ -92,7 +92,7 @@ void getName(struct item *item) {
 }
 
 
-void getID(struct item *item) {
+void getID(struct item* item) {
 	// randomize a number between 1000 and 9999 (a 4 digit ID)
 	int id;
 	do {
@@ -102,7 +102,7 @@ void getID(struct item *item) {
 }
 
 
-void getQuantity(struct item *item) {
+void getQuantity(struct item* item) {
 	int isCorrect = 1;
 	int quantity;
 	do {
@@ -122,7 +122,7 @@ void getQuantity(struct item *item) {
 }
 
 
-void getPrice(struct item *item){
+void getPrice(struct item* item) {
 	int isCorrect = 1;
 	float price;
 	do {
@@ -142,7 +142,7 @@ void getPrice(struct item *item){
 }
 
 
-void printToInventoryFile(struct item *item) {
+void printToInventoryFile(struct item* item) {
 	// Add everything that was inputted into the file
 	FILE* fptr = NULL;
 	errno_t err = fopen_s(&fptr, "inventory.txt", "a"); // Append mode as we don't want to OVERWRITE the data
@@ -183,7 +183,7 @@ void printToInventoryFile(struct item *item) {
 
 
 // Add an item to the inventory
-void addItem(struct item *item) {
+void addItem(struct item* item) {
 	getName(item);
 	getID(item);
 	getQuantity(item);
@@ -224,7 +224,7 @@ void removeItem(int id) {
 				}
 				isRemoved = 1;
 			}
-			else { 
+			else {
 				fputs(line, fptr2);
 				fputs("\n", fptr2); // put back the newline we removed
 			}
@@ -276,7 +276,7 @@ void removeUsedID(int id) {
 				fputs("\n", fptr2); // put back the newline we removed
 			}
 		}
-		
+
 
 		fclose(fptr);
 		fclose(fptr2);
@@ -285,20 +285,36 @@ void removeUsedID(int id) {
 	}
 }
 
+//read the name, id, quantity and price of every item
+int DisplayItems()
+{
+	// the file we want to read from
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r");
 
+	char readLine[64];
 
+	//if the file cannot be opened or the pointer is empty, stop the program
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
+	}
+	else
+	{
+		while (fgets(readLine, sizeof(readLine), fptr) != NULL)
+			printf("%s", readLine);
+	}
+	fclose(fptr);
+	return;
 
-
-
-
+}
 
 /*
 To display items with low stock:
 	* sort the current items in our .txt in order of quantity (store the IDs though and not the quantity itself)
-		* We could have a sorted .txt 
-			** We would simply need to do: bubble sort the IDs in order of quantity -> store the IDs in a .txt file (since the .txt file is basically a infitely-sized array) 
+		* We could have a sorted .txt
+			** We would simply need to do: bubble sort the IDs in order of quantity -> store the IDs in a .txt file (since the .txt file is basically a infitely-sized array)
 			** OR just count the amount of unique IDs currently stored in usedIDs.txt and create an array that's that big (by allocating memory to it)
-				*** You will need to then check each ID in the inventory.txt file for their quantities and do a bubble sort from there 
+				*** You will need to then check each ID in the inventory.txt file for their quantities and do a bubble sort from there
 					**** STORE THE ITEMS LIKE SO IN A 1D ROW * COLUMNS ALOCATED ARRAY: (ID_1, QUANTITY_1, ID_2, QUANTITY_2, etc)
 					**** This will allow you to VERY easily do a bubble sort (though some brain power is needed)
 */
