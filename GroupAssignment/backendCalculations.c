@@ -47,7 +47,7 @@ void checkFilesExist() {
 }
 
 
-
+// Check if the ID is already in-use in 
 bool checkID(int id) {
 	// open the file, check if the id is in-file
 	FILE* fptr = NULL;
@@ -56,18 +56,18 @@ bool checkID(int id) {
 		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\', as the does not exist.\n");
 		return false;
 	}
+	else {
 
-	bool isInvalid = false; // is the id is not already used
-	int temp;
-	while (fscanf_s(fptr, "%d", &temp) != EOF) {
-		if (temp == id) {
-			bool isInvalid = true; // ID found -- ID is already used, and thus is invalid
+		bool isInvalid = false; // is the id is not already used
+		int temp;
+		while (fscanf_s(fptr, "%d", &temp) != EOF) {
+			if (temp == id) {
+				bool isInvalid = true; // ID found -- ID is already used, and thus is invalid
+			}
 		}
+		fclose(fptr);
+		return isInvalid;
 	}
-
-	fclose(fptr);
-	return isInvalid;
-
 }
 
 
@@ -301,12 +301,54 @@ int DisplayItems()
 	else
 	{
 		while (fgets(readLine, sizeof(readLine), fptr) != NULL)
-			printf("%s", readLine);	
+			printf("%s", readLine);
 	}
 	fclose(fptr);
 	return;
 
 }
+
+/*
+To display items with low stock:
+	* sort the current items in our .txt in order of quantity (store the IDs though and not the quantity itself)
+		* We could have a sorted .txt
+			** We would simply need to do: bubble sort the IDs in order of quantity -> store the IDs in a .txt file (since the .txt file is basically a infitely-sized array)
+			** OR just count the amount of unique IDs currently stored in usedIDs.txt and create an array that's that big (by allocating memory to it)
+				*** You will need to then check each ID in the inventory.txt file for their quantities and do a bubble sort from there
+					**** STORE THE ITEMS LIKE SO IN A 1D ROW * COLUMNS ALOCATED ARRAY: (ID_1, QUANTITY_1, ID_2, QUANTITY_2, etc)
+					**** This will allow you to VERY easily do a bubble sort (though some brain power is needed)
+*/
+void displayLowStockItems() {
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r"); // for sorting the IDs in order of stock
+
+	FILE* fptr2 = NULL;
+	errno_t err2 = fopen_s(&fptr2, "usedIDs.txt", "r"); // for counting the amount of items 
+	if (err != 0 || fptr == NULL) {
+		printf("FILE ERROR: Unable to read file \'inventory.txt\' in \'displayLowStockItems()\'");
+		fclose(fptr2);
+	}
+	else if (err2 != 0 || fptr2 == NULL) {
+		printf("FILE ERROR: Unable to read file \'usedIDs.txt\' in \'displayLowStockItems()\'");
+		fclose(fptr);
+	}
+	else {
+		// count the # of IDs from 'usedIDs.txt' to set the int array to that #
+		int counter = 0;
+		//TODO!!!
+
+
+
+
+		fclose(fptr2);
+		fclose(fptr);
+	}
+}
+
+
+
+
+
 
 
 
@@ -321,12 +363,5 @@ How to update the values?
 	- The user gets 2 options (pretty self-explantory for what you'd need to do after that):
 		* update quantity
 		* update item price
-To display items with low stock:
-	* sort the current items in our .txt in order of quantity (store the IDs though and not the quantity itself)
-		* We could have a sorted .txt
-			** We would simply need to do: bubble sort the IDs in order of quantity -> store the IDs in a .txt file (since the .txt file is basically a infitely-sized array)
-			** OR just count the amount of unique IDs currently stored in usedIDs.txt and create an array that's that big (by allocating memory to it)
-				*** You will need to then check each ID in the inventory.txt file for their quantities and do a bubble sort from there
-					**** STORE THE ITEMS LIKE SO IN A 1D ROW * COLUMNS ALOCATED ARRAY: (ID_1, QUANTITY_1, ID_2, QUANTITY_2, etc)
-					**** This will allow you to VERY easily do a bubble sort (though some brain power is needed)
+	- FOR MORE INFO GO TO removeItem() function as it has the main logic for how to remove/overwrite data in file
 */
