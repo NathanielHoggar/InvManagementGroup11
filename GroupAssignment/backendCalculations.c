@@ -264,7 +264,7 @@ void removeUsedID(int id) {
 	else {
 		char line[64]; // used for storing each line in file
 		char buffer[64];// buffer for sprintf()
-		snprintf(buffer, sizeof(buffer), "%d", id);
+		snprintf(buffer, sizeof(buffer), "%d", id); // for parsing the ID that the user wants to remove into a String
 
 		while (fgets(line, sizeof(line), fptr) != NULL) {
 			line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
@@ -319,19 +319,178 @@ void displayLowStockItems() {
 	else {
 		// count the # of IDs from 'usedIDs.txt' to set the int array to that #
 		int counter = 0;
-		//TODO!!!
+		int line[64];
 
+		while (fgets(line, sizeof(line), fptr2) != NULL) {
+			counter++;
+		}
 
+		int* array; // the array will store {ID_1, QUANTITY_1, ID_2, QUANTITY_2, etc etc} and then sort them from lowest stock to highest
+		array = (int*)malloc((counter * 2) * sizeof(int));
 
+		// we now need to read the ID + QUANTITY
+		int read;
+		counter = 0;
+		int check = 1;
+		while (fscanf_s(fptr, "%d", &read) != NULL) {
+			// read -> read -> skip
+			if ((check % 3) == 0) {
+				fscanf_s(fptr, "%d", &read);
+			}
+			else {
+				array[counter] = read;
+				counter++;
+				check++;
+			}
+		}
+
+		if (counter != 0) {
+			// Now bubble sort the quantities
+			for (int i = 1; i < ((counter - 1) * 2)-1; i += 2) {
+				for (int j = 1; j < ((counter - 1) * 2)-1 - i; j += 2) {
+					if (array[j] > array[j + 2]) {
+						double tempA = array[j]; // quantity
+						double tempB = array[j-1]; // ID to the quantity
+						//swap the quantity values
+						array[j] = array[j + 2]; 
+						array[j + 2] = tempA;
+						//swap the IDs
+						array[j - 1] = array[j + 1];
+						array[j + 1] = tempB;
+					}
+				}
+			}
+			// Display the quantities
+			// Use inventory.txt to search for and display 
+			printf("Below are items sorted from lowest stock to highest.\n");
+			counter = 0;
+			rewind(fptr);
+			while (fgets(line, sizeof(line),fptr) != NULL) {
+				
+				if (counter % 3 == 3) {
+					printf("ID: ");
+				}
+				else if (counter % 3 == 2) {
+					printf("Name: ");
+				}
+				else if (counter % 3 == 1) {
+					printf("Quantity: ");
+				}
+				else if (counter % 3 == 0) {
+					printf("Price: $");
+				}
+
+				
+
+				//print the item
+				printf("%s", line);
+				
+				if (counter % 3 == 0) {
+					// If we are about to move to a new item, space it out to make it easier to read
+					printf("\n");
+				}
+
+				counter++;
+			}
+		}
+		else {
+			printf("The list of items is empty.\n");
+		}
 
 		fclose(fptr2);
 		fclose(fptr);
 	}
 }
 
+// P.S. I have no idea if the code below even works 
+// Search whether or not the id passed in exists
+bool searchItemByID(int id) {
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "usedIDs.txt", "r");
+	if (err != 0 || fptr != NULL) {
+		printf("FILE ERROR: Unable to read file \'usedIDs.txt\' in searchItem(int) function.");
+		return true;
+	}
+	else {
+		int checkID;
+		bool found = false;
+		while (fscanf_s(fptr, "%d", &checkID) != NULL) {
+			if (id == checkID) found = true;
+		}
+
+		char input;
+		if (found) {
+			//ask if the user wants to print the item
+			printf("The item ID has been found.\n");
+			do {
+				printf("Would you like to print its contents (y/n)? ");
+				scanf_s(" %c", &input);
+				input = tolower(input);
+			} while (input != 'y' && input != 'n');
+			
+			bool print = (input == 'y') ? true : false;
+			if (print) {
+				FILE* fptr2 = NULL;
+				errno_t err2 = fopen_s(&fptr, "inventory.txt", "r");
+				if (err2 != 0 || fptr2 != NULL) {
+					printf("FILE ERROR: Unable to read file \'inventory.txt\' in searchItem(int) function.");
+					return false;
+				}
+				else {
+					char line[64]; // used for storing each line in file
+					char buffer[64];// buffer for sprintf(), specifically for storing the turned INT into STRING
+					snprintf(buffer, sizeof(buffer), "%d", id);
+
+					while (fgets(line, sizeof(line), fptr) != NULL) {
+						line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
+						if (strcmp(line, buffer) == 0) {
+							printf("ID: %s", line); // print the id
+							for (int i = 0; i < 3; i++) { // print the name, quantity and price
+								fgets(line, sizeof(line), fptr);
+								// The if statements are simply here to make the displayed data easier to read
+								if (i == 0) {
+									printf("Name: ");
+								}
+								else if (i == 1) {
+									printf("Quantity: ");
+								}
+								else {
+									printf("Price: $");
+								}
+
+								printf(line);
+							}
+						}
+					}
+					fclose(fptr2);
+				}
+			}
+
+		}
+		else {
+			printf("Item ID not found. ");
+		}
+
+		fclose(fptr);
+	}
+}
+
+
+bool searchItemByName() {
+
+}
 
 
 
+
+/*
+How to update the values ?
+-search for it by id
+- The user gets 2 options(pretty self - explantory for what you'd need to do after that):
+	* update quantity
+	* update item price
+	- FOR MORE INFO GO TO removeItem() function as it has the main logic for how to remove / overwrite data in file
+*/
 
 
 
@@ -342,10 +501,5 @@ void displayLowStockItems() {
 Do we even need a structure at this point lmao?? (yes for the addition of items)
 How to display the items?
 	- simply go from top to bottom in the list 'inventory.txt'
-How to update the values?
-	- search for it by id
-	- The user gets 2 options (pretty self-explantory for what you'd need to do after that):
-		* update quantity
-		* update item price
-	- FOR MORE INFO GO TO removeItem() function as it has the main logic for how to remove/overwrite data in file
+
 */
