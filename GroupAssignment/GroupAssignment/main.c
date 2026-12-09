@@ -48,3 +48,8 @@ int printSearchMenu() {
 
 	return searchChoice;
 }
+
+int main(void) {
+
+	return 0;
+}

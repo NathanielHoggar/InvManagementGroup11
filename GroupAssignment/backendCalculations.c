@@ -48,6 +48,29 @@ void checkFilesExist() {
 
 
 
+// create a function that opens the file and adds the item to the inventory.txt + usedID.txt
+bool checkID(int id) {
+	// open the file, check if the id is in-file
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "usedIDs.txt", "r");
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\', as the does not exist.\n");
+		return false;
+	}
+
+	bool isInvalid = false; // is the id is not already used
+	int temp;
+	while (fscanf_s(fptr,"%d", &temp) != EOF) {
+		if (temp == id) {
+			bool isInvalid = true; // ID found -- ID is already used, and thus is invalid
+		}
+	}
+
+	fclose(fptr);
+	return isInvalid;
+	
+}
+
 
 // Add an item to the inventory
 void addItem(struct item *item) {
@@ -56,7 +79,7 @@ void addItem(struct item *item) {
 	do {
 		printf("Enter the name of the item: ");
 		scanf_s("%63s", name, sizeof(name));
-		strcpy(item->name, name);
+		strcpy_s(item->name,sizeof(name), name);
 		
 		char input;
 		do {
@@ -133,7 +156,7 @@ void addItem(struct item *item) {
 
 	fclose(fptr);
 
-	errno_t err = fopen_s(&fptr, "usedIDs.txt", "a");
+	err = fopen_s(&fptr, "usedIDs.txt", "a");
 	if ((err != 0) || (fptr == NULL)) {
 		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\'.\n");
 	}
@@ -243,29 +266,6 @@ void removeUsedID(int id) {
 	}
 }
 
-
-// create a function that opens the file and adds the item to the inventory.txt + usedID.txt
-bool checkID(int id) {
-	// open the file, check if the id is in-file
-	FILE* fptr = NULL;
-	errno_t err = fopen_s(&fptr, "usedIDs.txt", "r");
-	if ((err != 0) || (fptr == NULL)) {
-		printf("MAJOR ERROR: Unable to open file \'usedIDs.txt\', as the does not exist.\n");
-		return false;
-	}
-	else {
-		bool isInvalid = false; // is the id already used
-		int temp;
-		while (fscanf("%d", temp) != EOF) {
-			if (temp == id) {
-				bool isInvalid = true; // ID found -- ID is already used, and thus is invalid
-			}
-		}
-		
-		fclose(fptr);
-		return isInvalid;
-	}
-}
 
 
 // TODO:
