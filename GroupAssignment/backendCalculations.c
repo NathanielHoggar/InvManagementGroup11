@@ -346,12 +346,13 @@ void displayLowStockItems() {
 
 		// we now need to read the ID + QUANTITY
 		int read;
-		counter = 0;
-		int check = 1;
+		counter = 0; // keep track of current array position
+		int check = 0; // when check % 2 == 0, that means we hit PRICE, and thus need to skip it
 		while (fscanf_s(fptr, "%d", &read) != NULL) {
 			// read -> read -> skip
-			if ((check % 3) == 0) {
+			if ((check % 2) == 0) {
 				fscanf_s(fptr, "%d", &read);
+				check++;
 			}
 			else {
 				array[counter] = read;
@@ -396,8 +397,6 @@ void displayLowStockItems() {
 					printf("Price: $");
 				}
 
-				
-
 				//print the item
 				printf("%s", line);
 				
@@ -418,7 +417,57 @@ void displayLowStockItems() {
 	}
 }
 
-// P.S. I have no idea if the code below even works 
+
+void displayItem(int id, FILE** fptr) {
+	char line[64]; // used for storing each line in file
+	char buffer[64];// buffer for sprintf(), specifically for storing the now turned INT into STRING
+	snprintf(buffer, sizeof(buffer), "%d", id);
+
+	while (fgets(line, sizeof(line), fptr) != NULL) {
+		line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
+		if (strcmp(line, buffer) == 0) {
+			printf("ID: %s", line); // print the id
+			for (int i = 0; i < 3; i++) { // print the name, quantity and price
+				fgets(line, sizeof(line), fptr);
+				// The if statements are simply here to make the displayed data easier to read
+				if (i == 0) {
+					printf("Name: ");
+				}
+				else if (i == 1) {
+					printf("Quantity: ");
+				}
+				else {
+					printf("Price: $");
+				}
+
+				printf("%s", line);
+			}
+		}
+	}
+}
+
+// if 0 is inputted into the parameter the display says the ID has been found
+// if 1 is inputted, the display will instead say the NAME has been found
+bool printItemValues(int i) {
+	char input;
+
+	//ask if the user wants to print the item
+	if (i == 0) {
+		printf("The item ID has been found.\n");
+	}
+	else {
+		printf("The item ID has been found.\n");
+	}
+	do {
+		printf("Would you like to print its contents (y/n)? ");
+		scanf_s(" %c", &input);
+		input = tolower(input);
+	} while (input != 'y' && input != 'n');
+
+	return ((input == 'y') ? true : false);
+}
+
+
 // Search whether or not the id passed in exists
 bool searchItemByID(int id) {
 	FILE* fptr = NULL;
@@ -434,66 +483,89 @@ bool searchItemByID(int id) {
 			if (id == checkID) found = true;
 		}
 
-		char input;
+		
 		if (found) {
-			//ask if the user wants to print the item
-			printf("The item ID has been found.\n");
-			do {
-				printf("Would you like to print its contents (y/n)? ");
-				scanf_s(" %c", &input);
-				input = tolower(input);
-			} while (input != 'y' && input != 'n');
-			
-			bool print = (input == 'y') ? true : false;
+			bool print = printItemValues(0); // 0 == display shows ID found, 1 == display shows NAME found
 			if (print) {
 				FILE* fptr2 = NULL;
-				errno_t err2 = fopen_s(&fptr, "inventory.txt", "r");
+				errno_t err2 = fopen_s(&fptr2, "inventory.txt", "r");
 				if (err2 != 0 || fptr2 != NULL) {
 					printf("FILE ERROR: Unable to read file \'inventory.txt\' in searchItem(int) function.");
 					return false;
 				}
 				else {
-					char line[64]; // used for storing each line in file
-					char buffer[64];// buffer for sprintf(), specifically for storing the turned INT into STRING
-					snprintf(buffer, sizeof(buffer), "%d", id);
-
-					while (fgets(line, sizeof(line), fptr) != NULL) {
-						line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
-						if (strcmp(line, buffer) == 0) {
-							printf("ID: %s", line); // print the id
-							for (int i = 0; i < 3; i++) { // print the name, quantity and price
-								fgets(line, sizeof(line), fptr);
-								// The if statements are simply here to make the displayed data easier to read
-								if (i == 0) {
-									printf("Name: ");
-								}
-								else if (i == 1) {
-									printf("Quantity: ");
-								}
-								else {
-									printf("Price: $");
-								}
-
-								printf(line);
-							}
-						}
-					}
+					displayItem(id, fptr2);
 					fclose(fptr2);
 				}
 			}
-
 		}
 		else {
-			printf("Item ID not found. ");
+			printf("Item ID not found. \n");
 		}
 
 		fclose(fptr);
 	}
 }
 
+// The name doesn't need to be 1:1, it is case in-sensitive
+bool searchItemByName(char* name) {
+	// first search by name in inventory.txt
+	// keep track of when the name was found with a counter
+	// use a for loop to go to the ID of that name and print its contents
 
-bool searchItemByName() {
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r");
+	
+	if (err != 0 || fptr != NULL) {
+		printf("FILE ERROR: Unable to read file \'inventory.txt\' in searchItemByName function.");
+		return true;
+	}
+	else {
+		char* line[64];
+		int counter = 0; 
+		bool found = false;
+		while (fgets(line,sizeof(line),fptr) != NULL) {
+			if ((strcmp(tolower(name), tolower(line))) == 0 && (counter % 3) == 2) {
+				found == true;
+				break;// if we found the name (specifically the name and not a number that was a read as a string), exit the loop
+			}
+			counter++;
+		}
 
+		if (found) {
+			bool print = printItemValues(1); 
+			
+			if (print) {
+				rewind(fptr); // now we must rewind to the ID where the name was found
+				for (int i = 0; i < counter; i++) {
+					fgets(line, sizeof(line), fptr);
+				}
+
+				for (int i = 0; i < 4; i++) {
+					switch (i) {
+					case 0:
+						printf("ID: %s", line);
+						break;
+					case 1:
+						printf("Name: %s", line);
+						break;
+					case 2:
+						printf("Quantity: %s", line);
+						break;
+					case 3:
+						printf("Price: $%s", line);
+						break;
+					}
+					fgets(line, sizeof(line), fptr);
+				}
+			}
+		}
+		else {
+			printf("Item name not found. \n");
+		}
+		
+		fclose(fptr);
+	}
 }
 
 
