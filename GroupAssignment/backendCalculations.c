@@ -361,6 +361,55 @@ void displayItem(int id, FILE* fptr) {
 		lineNum++;
 	}
 }
+void updateQuantity(int id)
+{
+	/* format
+		ID_1
+		NAME_1
+		QUANTITY_1
+		PRICE_1
+		ID_2
+		NAME_2
+		QUANTITY_2
+		PRICE_2
+		*/
+	char readLine[64];
+	char buffer[64];// buffer for sprintf(), specifically for storing the turned INT into STRING
+	snprintf(buffer, sizeof(buffer), "%d", id); //buffer holds characters in id
+	int length = snprintf(NULL, 0, "%d", id)+1; //get the number of digits in id
+	char* Lptr = (char*)malloc(length * sizeof(char));
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r");
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
+		fclose(fptr);
+	}
+	else
+	{
+		while (fgets(readLine, sizeof(readLine), fptr) != NULL) //keep reading lines
+		{
+			if (strstr(readLine, buffer) != NULL) //if a line has the targetted id
+			{
+				fgets(readLine, sizeof(readLine), fptr); //skip one line
+				*Lptr = strstr(readLine, buffer);
+				break;
+			}
+		}
+	}
+
+	//FILE* fptr2 = NULL;
+	//errno_t err2 = fopen_s(&fptr, "inventory.txt", "a");
+	//if ((err2 != 0) || (fptr2 == NULL)) {
+	//	printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
+	//	fclose(fptr);
+	//}
+	//else
+	//{
+	//	readLine[strcspn(readLine, "\n")] = '\0';
+	//}
+
+}
+
 
 // Sort all items by quantity
 // Display all items from lowest quantity to highest
