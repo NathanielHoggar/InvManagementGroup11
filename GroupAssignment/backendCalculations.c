@@ -106,8 +106,10 @@ void getQuantity(struct item* item) {
 	int isCorrect = 1;
 	int quantity;
 	do {
-		printf("Enter the quanity of the item: ");
-		scanf_s("%d", &quantity);
+		do {
+			printf("Enter the quanity of the item: ");
+			scanf_s("%d", &quantity);
+		} while (quantity < 0);
 		item->quantity = quantity;
 
 		char input;
@@ -243,7 +245,7 @@ void removeItem(int id) {
 	}
 }
 
-// remove ID from the invalid ID list that is used by the ID randomizer (we don't want to hold no longer valid IDs)
+// remove ID from the used ID list that is used by the ID randomizer (we don't want to hold no longer valid IDs)
 // functionally the same as the removeItem(int) function
 void removeUsedID(int id) {
 	FILE* fptr = NULL;
@@ -517,6 +519,41 @@ bool printItemValues(int i) {
 }
 
 
+bool doesIDExist(int id, FILE* fptr) {
+	int checkID;
+	int checkNum = 0; // for making sure that we are reading specifically the ID and not quantity/price (as those will also be read by fscanf())
+	bool found = false;
+	while (fscanf_s(fptr, "%d", &checkID) != NULL) {
+		if ((id == checkID) && (checkNum % 2 == 2)) found = true;
+		checkNum++;
+	}
+	return found;
+}
+
+// return true if unable to open file and false if we displayed the item
+bool printItem(bool found, int id) {
+	if (found) {
+		bool print = printItemValues(0); // 0 == display shows ID found, 1 == display shows NAME found
+		if (print) {
+			FILE* fptr2 = NULL;
+			errno_t err2 = fopen_s(&fptr2, "inventory.txt", "r");
+			if (err2 != 0 || fptr2 != NULL) {
+				printf("FILE ERROR: Unable to read file \'inventory.txt\' in printItem(int) function.");
+				return true;
+			}
+			else {
+				displayItem(id, fptr2);
+				fclose(fptr2);
+				return false;
+			}
+		}
+	}
+	else {
+		printf("Item ID not found. \n");
+		return true;
+	}
+}
+
 // Search whether or not the id passed in exists
 bool searchItemByID(int id) {
 	FILE* fptr = NULL;
@@ -526,37 +563,14 @@ bool searchItemByID(int id) {
 		return true;
 	}
 	else {
-		int checkID;
-		bool found = false;
-		while (fscanf_s(fptr, "%d", &checkID) != NULL) {
-			if (id == checkID) found = true;
-		}
-
-		
-		if (found) {
-			bool print = printItemValues(0); // 0 == display shows ID found, 1 == display shows NAME found
-			if (print) {
-				FILE* fptr2 = NULL;
-				errno_t err2 = fopen_s(&fptr2, "inventory.txt", "r");
-				if (err2 != 0 || fptr2 != NULL) {
-					printf("FILE ERROR: Unable to read file \'inventory.txt\' in searchItem(int) function.");
-					return false;
-				}
-				else {
-					displayItem(id, fptr2);
-					fclose(fptr2);
-				}
-			}
-		}
-		else {
-			printf("Item ID not found. \n");
-		}
-
+		bool found = doesIDExist(id, fptr);
 		fclose(fptr);
+		return printItem(found, id);
 	}
 }
 
 // The name doesn't need to be 1:1, it is case in-sensitive
+// Returns TRUE if item was found and FALSE if item was not found
 bool searchItemByName(char* name) {
 	// first search by name in inventory.txt
 	// keep track of when the name was found with a counter
@@ -567,13 +581,15 @@ bool searchItemByName(char* name) {
 	
 	if (err != 0 || fptr != NULL) {
 		printf("FILE ERROR: Unable to read file \'inventory.txt\' in searchItemByName function.");
-		return true;
+		return false;
 	}
 	else {
 		char* line[64];
 		int counter = 0; 
+
 		bool found = false;
 		while (fgets(line,sizeof(line),fptr) != NULL) {
+			line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
 			if ((strcmp(tolower(name), tolower(line))) == 0 && (counter % 3) == 2) {
 				found == true;
 				break;// if we found the name (specifically the name and not a number that was a read as a string), exit the loop
@@ -590,6 +606,7 @@ bool searchItemByName(char* name) {
 					fgets(line, sizeof(line), fptr);
 				}
 
+				//print them
 				for (int i = 0; i < 4; i++) {
 					switch (i) {
 					case 0:
@@ -611,9 +628,11 @@ bool searchItemByName(char* name) {
 		}
 		else {
 			printf("Item name not found. \n");
+			return false;
 		}
 		
 		fclose(fptr);
+		return true;
 	}
 }
 
