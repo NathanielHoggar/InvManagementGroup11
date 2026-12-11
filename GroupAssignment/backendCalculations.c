@@ -340,7 +340,7 @@ void displayItem(int id, FILE* fptr) {
 		line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
 		if (lineNum % 4 == 0 && strcmp(line, buffer) == 0) {
 			printf("ID: %s\n", line); // print the id
-			
+
 			for (int i = 0; i < 3; i++) { // print the name, quantity and price
 				fgets(line, sizeof(line), fptr);
 				// The if statements are simply here to make the displayed data easier to read
@@ -421,7 +421,7 @@ void displayLowStockItems() {
 				rewind(fptr);
 				displayItem(array[k], fptr);
 				printf("\n");
-				
+
 			}
 		}
 		else {
