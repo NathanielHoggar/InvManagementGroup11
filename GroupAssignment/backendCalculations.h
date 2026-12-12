@@ -37,3 +37,7 @@ bool doesIDExist(int id, FILE* fptr);
 bool printItem(bool found, int id);
 bool searchItemByID(int id);
 bool searchItemByName(char* name);
+
+// ----| Updating items | ----
+void updateQuantity(int id);
+void updateCost(int id);

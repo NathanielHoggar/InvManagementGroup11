@@ -50,9 +50,75 @@ int printSearchMenu() {
 	return searchChoice;
 }
 
+int pickID() {
+	int id;
+	printf("Enter the item ID: ");
+	while ((scanf_s("%d", &id) != 1) || getchar() != '\n') {
+		while (getchar() != '\n');
+		printf("Invalid input. Enter the item ID: ");
+	}
+	return id;
+}
+
 int main(void) {
 	checkFilesExist(); // MUST BE THE VERY FIRST THING THAT'S RUN
-	// ADD CODE BELOW //
+	printWelcome();
+
+	bool running = true;
+	while (running) {
+		switch (printMainMenu()) {
+		case 1: {
+			struct item newItem;
+			addItem(&newItem);
+			break;
+		}
+		case 2: {
+			int id = pickID();
+			removeItem(id);
+			removeUsedID(id);
+			break;
+		}
+		case 3:
+			switch (printSearchMenu()) {
+			case 1:
+				searchItemByID(pickID());
+				break;
+			case 2: {
+				char name[64];
+				printf("Enter the name of the item: ");
+				scanf_s(" %63[^\n]", name, (unsigned)sizeof(name));
+				searchItemByName(name);
+				break;
+			}
+			case 0:
+				break;
+			default:
+				printf("Invalid choice.\n");
+				break;
+			}
+			break;
+		case 4:
+			updateQuantity(pickID());
+			break;
+		case 5:
+			updateCost(pickID());
+			break;
+		case 6:
+			DisplayItems();
+			break;
+		case 7:
+			displayLowStockItems();
+			break;
+		case 0:
+			printf("Goodbye!\n");
+			running = 0;
+			break;
+		default:
+			printf("Invalid choice. Please try again.\n");
+			break;
+		}
+		printf("\n");
+	}
 
 	return 0;
 }
