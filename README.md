@@ -37,4 +37,4 @@ A console based inventory manager written in c.
 - increased functionality on some code
 - helped figure out the overall structure of the program
 - helped find bugs/catch oversights within each functions
- - some of which were bad enough that they completely deleted our inventory.txt files and test files
+  - some of which were bad enough that they completely deleted our inventory and test files
