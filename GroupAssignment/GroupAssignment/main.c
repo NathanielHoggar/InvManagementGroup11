@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "../backendCalculations.h"
 
 void printWelcome() {
 	printf("\n");
@@ -50,6 +51,8 @@ int printSearchMenu() {
 }
 
 int main(void) {
+	checkFilesExist(); // MUST BE THE VERY FIRST THING THAT'S RUN
+	// ADD CODE BELOW //
 
 	return 0;
 }
