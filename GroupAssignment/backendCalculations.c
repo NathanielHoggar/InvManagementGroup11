@@ -311,21 +311,7 @@ int DisplayItems()
 
 void updateQuantity(int id)
 {
-	/* format
-		ID_1
-		NAME_1
-		QUANTITY_1
-		PRICE_1
-		ID_2
-		NAME_2
-		QUANTITY_2
-		PRICE_2
-		*/
 	char readLine[64];
-	char buffer[64];// buffer for sprintf(), specifically for storing the turned INT into STRING
-	snprintf(buffer, sizeof(buffer), "%d", id); //buffer holds characters in id
-	int length = snprintf(NULL, 0, "%d", id)+1; //get the number of digits in id
-	char* Lptr = (char*)malloc(length * sizeof(char));
 	FILE* fptr = NULL;
 	errno_t err = fopen_s(&fptr, "inventory.txt", "r");
 	if ((err != 0) || (fptr == NULL)) {
@@ -334,30 +320,106 @@ void updateQuantity(int id)
 	}
 	else
 	{
-		while (fgets(readLine, sizeof(readLine), fptr) != NULL) //keep reading lines
+		int newQuantity = 0;
+		printf("Enter new quantity: ");
+		scanf_s("%d", &newQuantity);
+
+		FILE* temp = NULL;
+		if (fopen_s(&temp, "temp.txt", "w") != 0 || temp == NULL) {
+			printf("Unable to create temp.txt\n");
+			fclose(fptr);
+			return;
+		}
+		else
 		{
-			if (strstr(readLine, buffer) != NULL) //if a line has the targetted id
+
+			while (fgets(readLine, sizeof(readLine), fptr) != NULL) //keep reading lines
 			{
-				fgets(readLine, sizeof(readLine), fptr); //skip one line
-				*Lptr = strstr(readLine, buffer);
-				break;
+				fputs(readLine, temp); //copy ID line
+				
+				if (atoi(readLine) == id) //if this ID line is the targeted id
+				{
+					fgets(readLine, sizeof(readLine), fptr); //name
+					fputs(readLine, temp);
+					fgets(readLine, sizeof(readLine), fptr); //old quantity, don't copy it
+					fprintf(temp, "%d\n", newQuantity);      //write new quantity instead
+					fgets(readLine, sizeof(readLine), fptr); //price
+					fputs(readLine, temp);
+					break;
+				}
+				else
+				{
+					for (int i = 0; i < 3; i++) //copy name, quantity, price
+					{
+						fgets(readLine, sizeof(readLine), fptr);
+						fputs(readLine, temp);
+					}
+				}
 			}
+			fclose(fptr);
+			fclose(temp);
+			remove("inventory.txt");
+			rename("temp.txt", "inventory.txt");
 		}
 	}
 
-	//FILE* fptr2 = NULL;
-	//errno_t err2 = fopen_s(&fptr, "inventory.txt", "a");
-	//if ((err2 != 0) || (fptr2 == NULL)) {
-	//	printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
-	//	fclose(fptr);
-	//}
-	//else
-	//{
-	//	readLine[strcspn(readLine, "\n")] = '\0';
-	//}
-
 }
 
+void updateCost(int id)
+{
+	char readLine[64];
+	FILE* fptr = NULL;
+	errno_t err = fopen_s(&fptr, "inventory.txt", "r");
+	if ((err != 0) || (fptr == NULL)) {
+		printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
+		fclose(fptr);
+	}
+	else
+	{
+		int newPrice = 0;
+		printf("Enter new price: ");
+		scanf_s("%d", &newPrice);
+
+		FILE* temp = NULL;
+		if (fopen_s(&temp, "temp.txt", "w") != 0 || temp == NULL) {
+			printf("Unable to create temp.txt\n");
+			fclose(fptr);
+			return;
+		}
+		else
+		{
+
+			while (fgets(readLine, sizeof(readLine), fptr) != NULL) //keep reading lines
+			{
+				fputs(readLine, temp); //copy ID line
+
+				if (atoi(readLine) == id) //if this ID line is the targeted id
+				{
+					fgets(readLine, sizeof(readLine), fptr); //name
+					fputs(readLine, temp);                   // keep name
+					fgets(readLine, sizeof(readLine), fptr); //quantity
+					fputs(readLine, temp);                   // keep quantity (now copied, not replaced)
+					fgets(readLine, sizeof(readLine), fptr); // read old price (moves past it)
+					fprintf(temp, "%.2f\n", newPrice);       // write new price instead
+					break;
+				}
+				else
+				{
+					for (int i = 0; i < 3; i++) //copy name, quantity, price
+					{
+						fgets(readLine, sizeof(readLine), fptr);
+						fputs(readLine, temp);
+					}
+				}
+			}
+			fclose(fptr);
+			fclose(temp);
+			remove("inventory.txt");
+			rename("temp.txt", "inventory.txt");
+		}
+	}
+
+}
 
 /*
 To display items with low stock:
@@ -414,13 +476,13 @@ void displayLowStockItems() {
 
 		if (counter != 0) {
 			// Now bubble sort the quantities
-			for (int i = 1; i < ((counter - 1) * 2)-1; i += 2) {
-				for (int j = 1; j < ((counter - 1) * 2)-1 - i; j += 2) {
+			for (int i = 1; i < ((counter - 1) * 2) - 1; i += 2) {
+				for (int j = 1; j < ((counter - 1) * 2) - 1 - i; j += 2) {
 					if (array[j] > array[j + 2]) {
 						double tempA = array[j]; // quantity
-						double tempB = array[j-1]; // ID to the quantity
+						double tempB = array[j - 1]; // ID to the quantity
 						//swap the quantity values
-						array[j] = array[j + 2]; 
+						array[j] = array[j + 2];
 						array[j + 2] = tempA;
 						//swap the IDs
 						array[j - 1] = array[j + 1];
@@ -433,8 +495,8 @@ void displayLowStockItems() {
 			printf("Below are items sorted from lowest stock to highest.\n");
 			counter = 0;
 			rewind(fptr);
-			while (fgets(line, sizeof(line),fptr) != NULL) {
-				
+			while (fgets(line, sizeof(line), fptr) != NULL) {
+
 				if (counter % 3 == 3) {
 					printf("ID: ");
 				}
@@ -450,7 +512,7 @@ void displayLowStockItems() {
 
 				//print the item
 				printf("%s", line);
-				
+
 				if (counter % 3 == 0) {
 					// If we are about to move to a new item, space it out to make it easier to read
 					printf("\n");
@@ -578,17 +640,17 @@ bool searchItemByName(char* name) {
 
 	FILE* fptr = NULL;
 	errno_t err = fopen_s(&fptr, "inventory.txt", "r");
-	
+
 	if (err != 0 || fptr != NULL) {
 		printf("FILE ERROR: Unable to read file \'inventory.txt\' in searchItemByName function.");
 		return false;
 	}
 	else {
 		char* line[64];
-		int counter = 0; 
+		int counter = 0;
 
 		bool found = false;
-		while (fgets(line,sizeof(line),fptr) != NULL) {
+		while (fgets(line, sizeof(line), fptr) != NULL) {
 			line[strcspn(line, "\n")] = '\0'; // remove the trailing newline (we need to do this otherwise it will take the newline into consideration when comparing)
 			if ((strcmp(tolower(name), tolower(line))) == 0 && (counter % 3) == 2) {
 				found == true;
@@ -598,8 +660,8 @@ bool searchItemByName(char* name) {
 		}
 
 		if (found) {
-			bool print = printItemValues(1); 
-			
+			bool print = printItemValues(1);
+
 			if (print) {
 				rewind(fptr); // now we must rewind to the ID where the name was found
 				for (int i = 0; i < counter; i++) {
@@ -630,7 +692,7 @@ bool searchItemByName(char* name) {
 			printf("Item name not found. \n");
 			return false;
 		}
-		
+
 		fclose(fptr);
 		return true;
 	}
