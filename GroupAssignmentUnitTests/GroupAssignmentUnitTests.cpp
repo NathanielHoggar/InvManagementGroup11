@@ -18,10 +18,11 @@ namespace GroupAssignmentUnitTests
 
 	static const char* SEEDED_IDS = "1111\n2222\n3333\n";
 
+	// Functions used for writing to and reading from the data above
 	static void WriteFile(const char* name, const char* text)
 	{
-		FILE* f = nullptr;
-		if (fopen_s(&f, name, "w") == 0 && f != nullptr)
+		FILE* f = NULL;
+		if (fopen_s(&f, name, "w") == 0 && f != NULL)
 		{
 			fputs(text, f);
 			fclose(f);
@@ -31,8 +32,8 @@ namespace GroupAssignmentUnitTests
 	static std::string ReadFile(const char* name)
 	{
 		std::string result;
-		FILE* f = nullptr;
-		if (fopen_s(&f, name, "r") == 0 && f != nullptr)
+		FILE* f = NULL;
+		if (fopen_s(&f, name, "r") == 0 && f != NULL)
 		{
 			char buffer[256];
 			size_t count;
@@ -56,15 +57,18 @@ namespace GroupAssignmentUnitTests
 		return false;
 	}
 
+	// Simulates user input 
 	static void SetKeyboardInput(const char* text)
 	{
-		FILE* f = nullptr;
+		FILE* f = NULL;
 		freopen_s(&f, "NUL", "r", stdin);
 		remove("test_input.txt");
 		WriteFile("test_input.txt", text);
 		freopen_s(&f, "test_input.txt", "r", stdin);
 	}
 
+	// Receives text, a function called 'fn' whoms parameters are (an int, and a FILE*), 
+	// it also recieves an ID to put into the function that's passed in
 	static void RunWithInput(const char* text, void (*fn)(int, FILE*), int id)
 	{
 		FILE* f = NULL;
@@ -126,7 +130,7 @@ namespace GroupAssignmentUnitTests
 
 	void updateCost(int id) { updateCostFile(id, stdin); }
 
-
+	// Same as above but for QUANTITY
 	void updateQuantityFile(int id, FILE* input)
 	{
 		char readLine[64];
@@ -185,7 +189,7 @@ namespace GroupAssignmentUnitTests
 
 		TEST_METHOD_INITIALIZE(SetUp)
 		{
-			FILE* f = nullptr;
+			FILE* f = NULL;
 			freopen_s(&f, "NUL", "r", stdin);
 			remove("test_input.txt");
 			remove("temp.txt");
@@ -195,7 +199,7 @@ namespace GroupAssignmentUnitTests
 
 		TEST_METHOD_CLEANUP(TearDown)
 		{
-			FILE* f = nullptr;
+			FILE* f = NULL;
 			freopen_s(&f, "NUL", "r", stdin);
 			remove("inventory.txt");
 			remove("usedIDs.txt");
@@ -282,7 +286,7 @@ namespace GroupAssignmentUnitTests
 
 		TEST_METHOD(DoesIDExist_IDInFile_ReturnsTrue)
 		{
-			FILE* f = nullptr;
+			FILE* f = NULL;
 			fopen_s(&f, "usedIDs.txt", "r");
 
 			Assert::IsTrue(doesIDExist(3333, f));
@@ -292,7 +296,7 @@ namespace GroupAssignmentUnitTests
 
 		TEST_METHOD(DoesIDExist_IDNotInFile_ReturnsFalse)
 		{
-			FILE* f = nullptr;
+			FILE* f = NULL;
 			fopen_s(&f, "usedIDs.txt", "r");
 
 			Assert::IsFalse(doesIDExist(9999, f));
@@ -363,7 +367,7 @@ namespace GroupAssignmentUnitTests
 
 		TEST_METHOD(DisplayItem_ReadsExactlyOneItem)
 		{
-			FILE* f = nullptr;
+			FILE* f = NULL;
 			fopen_s(&f, "inventory.txt", "r");
 
 			displayItem(1111, f);
