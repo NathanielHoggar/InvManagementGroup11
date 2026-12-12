@@ -382,6 +382,7 @@ int DisplayItems()
 			lineNum++;
 		}
 	}
+
 	void updateQuantity(int id)
 	{
 		char readLine[64];
@@ -389,7 +390,7 @@ int DisplayItems()
 		errno_t err = fopen_s(&fptr, "inventory.txt", "r");
 		if ((err != 0) || (fptr == NULL)) {
 			printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
-			fclose(fptr);
+			return;
 		}
 		else
 		{
@@ -418,7 +419,7 @@ int DisplayItems()
 						fprintf(temp, "%d\n", newQuantity);      //write new quantity instead
 						fgets(readLine, sizeof(readLine), fptr); //price
 						fputs(readLine, temp);
-						break;
+						
 					}
 					else
 					{
@@ -445,13 +446,13 @@ int DisplayItems()
 		errno_t err = fopen_s(&fptr, "inventory.txt", "r");
 		if ((err != 0) || (fptr == NULL)) {
 			printf("MAJOR ERROR: Unable to open file \'inventory.txt\'\n");
-			fclose(fptr);
+			return;
 		}
 		else
 		{
-			int newPrice = 0;
+			float newPrice = 0;
 			printf("Enter new price: ");
-			scanf_s("%d", &newPrice);
+			scanf_s("%f", &newPrice);
 
 			FILE* temp = NULL;
 			if (fopen_s(&temp, "temp.txt", "w") != 0 || temp == NULL) {
@@ -474,7 +475,7 @@ int DisplayItems()
 						fputs(readLine, temp);                   // keep quantity (now copied, not replaced)
 						fgets(readLine, sizeof(readLine), fptr); // read old price (moves past it)
 						fprintf(temp, "%.2f\n", newPrice);       // write new price instead
-						break;
+						
 					}
 					else
 					{
@@ -706,18 +707,5 @@ int DisplayItems()
 			return true;
 		}
 	}
-
-
-
-
-	/*
-	How to update the values ?
-	-search for it by id
-	- The user gets 2 options(pretty self - explantory for what you'd need to do after that):
-		* update quantity
-		* update item price
-		- FOR MORE INFO GO TO removeItem() function as it has the main logic for how to remove / overwrite data in file
-	*/
-
 
 
